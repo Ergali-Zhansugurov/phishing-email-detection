@@ -1,0 +1,79 @@
+id,source,year,subject,from,body_text,y,p_stage1,p_stage2,p_cascade
+10557,spamassassin,2002.0,BIG 12 OR BUST,FOXSports FLASH <FOXSportsFLASH@mailings.foxsports.com>,"BIG 12 OR BUST This
+weekend you can see the Nebraska Cornhuskers, Utah State, Kansas
+State and the University of Louisiana/Monroe - LIVE AND EXCLUSIVELY
+ON THE INTERNET! FOXSports.com
+presents BIG 12 football! Now you can see your favorite
+teams play, even if you can't get to a live game or it's not",0,0.9920758062457751,0.20138828963179622,0.9920758062457751
+12305,apache,2020.0,unknown process kdevtmpfsi is taking more cpu,Avinash Tripathy <avinash.tripathy@stellapps.com>,"Hi,
+
+Based on the official image we have made the docker setup in our server.
+But after starting docker-compose.yml, there is one unknown process
+called ""*kdevtmpfsi
+*"" is taking more cpu.
+
+https://ci.apache.org/projects/flink/flink-docs-stable/ops/deployment/docker.html
+
+flink version: 1.11.2
+
+Any ",0,0.9883757827161606,0.025225498667508894,0.9883757827161606
+13169,apache,2022.0,"[users@httpd] CSP Violation: ""blocked-uri"": ""inline"" despite having 'unsafe-inline'",Dave Wreski <dwreski@guardiandigital.com.INVALID>,"Hi,
+
+
+I've just recently started working with the Content-Security-Policy 
+header for my apache/joomla/fedora35 install on a pretty complex website 
+and having some problems.
+
+
+Here is my current CSP header:
+
+
+""default-src 'self' 'unsafe-inline'; font-src 'self' 
+fonts.googleapis.com fonts.gstatic.c",0,0.9824957131898804,0.03677523548785981,0.9824957131898804
+10720,apache,2018.0,"CVE-2018-11785 and CVE-2018-11792, was ""[ANNOUNCE] Apache Impala 3.0.1 release""",Jim Apple <jbapple@apache.org>,"Additionally, this release was mainly to pick up two security fixes:
+
+CVE-2018-11785:
+- Missing authorization check in Apache Impala allows a
+Kerberos-authenticated but unauthorized user to inject random data into a
+running query, leading to wrong results for a query
+
+CVE-2018-11792 (IMPALA-7502):
+-",0,0.981547717666473,0.0075741890433968125,0.981547717666473
+12683,apache,2020.0,[UNSUB me please],northbright <northbright@gmail.com>,Aurora Borealis,0,0.8133262922887198,0.45099162273958815,0.632158957514154
+10358,spamassassin,2002.0,"Virtueller Messetag der jobfair24 am Mittwoch, 03. Juli 2002",jobfair24 <newsletter@jobfair24.de>,"Hallo Xxxxxxxxx Yyyyyyy,
+
+diesen Monat im Newsletter: heisse Karrieregespraeche in kurzen Hosen und
+wie Sie mit der Profi-Stellensuche schneller ans Ziel kommen!
+
+Viel Erfolg bei der Jobsuche wuenscht Ihnen das
+jobfair24-Team
+
+--
+Inhalt:
+---
+1. Die erste virtuelle MBA-Messe
+2. Virtueller Messetag am",0,0.010193766400640446,0.6263844136706882,0.6263844136706882
+13688,apache,2018.0,Multi Release JAR files,Emma Atkinson <emma.atkinson2@gmail.com>,OK,0,0.9554880132197738,0.21550574507521617,0.585496879147495
+14073,apache,2020.0,Password Reset Error,Content Manager <datamanager1976@gmail.com>,"Dear Sir, I am trying to reset my password of
+https://templates.openoffice.org/en/user but it shows an error message.
+
+""Unable to send e-mail. Contact the site administrator if the problem
+persists.
+
+
+
+Thank you",0,0.9491517976536864,0.21441218546114282,0.5817819915574146
+10037,spamassassin,2002.0,PGP Corp. Purchases PGP Desktop Encryption and Wireless Product Lines from NET,"""R. A. Hettinga"" <rah@shipwright.com>","--- begin forwarded text
+
+
+To: rah@ibuc.com
+From: ""Network Associates"" <nai@nai.rsc01.com>
+Date: Mon, 19 Aug 2002 05:34:11 -0700
+Reply-To: ""Network Associates"" <corporatemarketing@nai.com>
+Subject: PGP Corp. Purchases PGP Desktop Encryption and Wireless Product
+Lines from NET
+
+August 19, 2002
+
+
+Dear",0,0.8135999231509149,0.31157362894827606,0.5625867760495955

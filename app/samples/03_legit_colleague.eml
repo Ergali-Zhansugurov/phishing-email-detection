@@ -1,0 +1,16 @@
+From: Anna Petrova <anna.petrova@university.example>
+To: team@university.example
+Subject: Re: notes from Tuesday's meeting
+Date: Wed, 03 Dec 2026 11:20:00 +0000
+Content-Type: text/plain; charset=utf-8
+
+Hi all,
+
+Thanks for the comments. I updated the draft of section 3 and moved the evaluation table to the appendix.
+Can someone check whether the confusion matrix numbers match the latest run? I think there was a problem
+with the old version of the script.
+
+On Tue, Dec 2, 2026 at 5:10 PM Ivan wrote:
+> Looks good, but the figures need captions.
+
+Anna

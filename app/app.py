@@ -1,0 +1,91 @@
+"""Streamlit-демо: загрузить .eml или вставить письмо -> риск по этапам каскада + объяснение.
+
+Запуск (из корня проекта):  streamlit run app/app.py
+"""
+import sys
+from email import policy
+from email.parser import BytesParser
+from pathlib import Path
+
+import pandas as pd
+import streamlit as st
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from src.cascade import HIGH, LOW, PhishingCascade  # noqa: E402
+from src.llm_explain import llm_explanation  # noqa: E402
+from src.parse_email import parse_message  # noqa: E402
+
+st.set_page_config(page_title="Phishing Cascade Demo", page_icon="🎣", layout="wide")
+
+
+@st.cache_resource
+def load():
+    return PhishingCascade()
+
+
+model = load()
+st.title("🎣 Каскадный детектор фишинговых писем")
+st.caption(f"Правила политики + Этап 1: заголовки/URL/вложения (LightGBM) → если {LOW} < p < {HIGH} "
+           "или есть фишинговая лексика: Этап 2: текст (TF-IDF + LogReg) → Этап 3: объяснение (LLM/шаблон)")
+
+samples = sorted((ROOT / "app" / "samples").glob("*.eml"))
+c1, c2 = st.columns([1, 1])
+with c1:
+    up = st.file_uploader("Загрузить .eml", type=["eml"])
+    pick = st.selectbox("…или пример", ["—"] + [s.name for s in samples])
+with c2:
+    raw = st.text_area("…или вставить письмо целиком (с заголовками) / просто текст", height=180)
+
+data = None
+if up is not None:
+    data = up.read()
+elif pick != "—":
+    data = (ROOT / "app" / "samples" / pick).read_bytes()
+elif raw.strip():
+    data = raw.encode() if ":" in raw.split("\n", 1)[0] else f"Subject: \n\n{raw}".encode()
+
+if data:
+    msg = BytesParser(policy=policy.default).parsebytes(data)
+    rec = parse_message(msg)
+    res = model.analyze(rec)
+
+    color = {"high": "🔴", "medium": "🟠", "low": "🟢"}[res["risk"]]
+    st.subheader(f"{color} {res['verdict']} — риск {res['p_final']:.1%}")
+    m1, m2, m3, m4 = st.columns(4)
+    m1.metric("Этап 1 (метаданные)", f"{res['p_stage1']:.1%}", f"{res['latency_ms']['stage1']} мс", delta_color="off")
+    m2.metric("Этап 2 (текст)", f"{res['p_stage2']:.1%}", f"{res['latency_ms']['stage2']} мс", delta_color="off")
+    m3.metric("Ушло на этап 2?", "да" if res["routed_to_stage2"] else "нет")
+    st.caption(f"Маршрут: {res['route_reason']}")
+    for r in res["policy_rules"]:
+        st.error(f"Правило политики: {r}")
+    m4.metric("From", rec["from_addr"] or "—")
+
+    a, b = st.columns(2)
+    with a:
+        st.markdown("**Этап 1 — вклад признаков (SHAP)**  \n+ толкает к фишингу, − к легитимному")
+        sh = pd.DataFrame(res["stage1_top_features"]).set_index("feature")
+        st.bar_chart(sh["shap"])
+        st.dataframe(sh, width="stretch")
+    with b:
+        st.markdown("**Этап 2 — n-граммы с наибольшим вкладом**")
+        tw = pd.DataFrame(res["stage2_top_words"])
+        if len(tw):
+            st.bar_chart(tw.set_index("term")["weight"])
+        if res["lexical_hits"]:
+            st.markdown("**Сработавшие лексические флаги:**")
+            for k, v in res["lexical_hits"].items():
+                st.write(f"- `{k}`: {', '.join(v)}")
+
+    st.markdown("**Этап 3 — объяснение для аналитика SOC**")
+    if res["p_final"] >= 0.5:
+        with st.spinner("генерирую объяснение…"):
+            st.info(llm_explanation(rec, res))
+    else:
+        st.write("Низкий риск — LLM не вызывается (экономия).")
+
+    with st.expander("Ссылки и вложения (только метаданные, ничего не открывается)"):
+        st.json({"links": rec["links"][:20], "attachments": rec["attachments"]})
+    with st.expander("Все признаки этапа 1"):
+        st.json(res["features"])

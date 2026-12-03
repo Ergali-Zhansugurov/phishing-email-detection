@@ -1,0 +1,14 @@
+From: "PayPal Security" <service@paypa1-secure.top>
+Reply-To: help.desk.verify@gmail.com
+To: user@example.com
+Subject: URGENT: Your account has been limited!
+Date: Mon, 01 Dec 2026 09:12:00 +0000
+MIME-Version: 1.0
+Content-Type: text/html; charset=utf-8
+
+<html><body><p>Dear Customer,</p>
+<p>We detected unusual sign-in activity and your account has been <b>suspended</b>.
+You must verify your account information within 24 hours or it will be permanently locked.</p>
+<p><a href="http://192.0.2.15/paypal.com/login">https://www.paypal.com/signin</a></p>
+<p>Click here to confirm your identity and password.</p>
+<p>PayPal Security Team</p></body></html>
