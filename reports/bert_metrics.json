@@ -1,0 +1,26 @@
+{
+  "split_random": {
+    "test_loss": 0.030267223715782166,
+    "test_accuracy": 0.9931670652545268,
+    "test_precision": 0.9923017705927637,
+    "test_recall": 0.9923017705927637,
+    "test_f1": 0.9923017705927637,
+    "test_roc_auc": 0.9990679846338046,
+    "test_runtime": 5.9008,
+    "test_samples_per_second": 496.03,
+    "test_steps_per_second": 7.795,
+    "latency_ms_gpu": 2.017885090183145
+  },
+  "split_temporal_old_to_new": {
+    "eval_loss": 0.176742285490036,
+    "eval_accuracy": 0.9452743263995532,
+    "eval_precision": 0.9830807190694395,
+    "eval_recall": 0.8902010852218321,
+    "eval_f1": 0.9343383584589615,
+    "eval_roc_auc": 0.9948539876873022,
+    "eval_runtime": 14.7884,
+    "eval_samples_per_second": 484.367,
+    "eval_steps_per_second": 7.574,
+    "epoch": 2.0
+  }
+}
