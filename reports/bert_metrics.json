@@ -1,15 +1,30 @@
 {
+  "note": "split 70/10/20 (src/splits.py): \u043e\u0431\u0443\u0447\u0435\u043d\u0438\u0435 \u043d\u0430 train, val \u2014 \u043f\u043e\u0440\u043e\u0433\u0438, test \u2014 \u0438\u0442\u043e\u0433",
+  "val": {
+    "loss": 0.03141132369637489,
+    "accuracy": 0.9938482570061518,
+    "precision": 0.9892966360856269,
+    "recall": 0.9969183359013868,
+    "f1": 0.9930928626247122,
+    "roc_auc": 0.9994434832647467,
+    "fpr": 0.0085995085995086,
+    "runtime": 2.6411,
+    "samples_per_second": 553.938,
+    "steps_per_second": 8.709,
+    "latency_ms_gpu": 1.8086707192744935
+  },
   "split_random": {
-    "test_loss": 0.030267223715782166,
-    "test_accuracy": 0.9931670652545268,
-    "test_precision": 0.9923017705927637,
-    "test_recall": 0.9923017705927637,
-    "test_f1": 0.9923017705927637,
-    "test_roc_auc": 0.9990679846338046,
-    "test_runtime": 5.9008,
-    "test_samples_per_second": 496.03,
-    "test_steps_per_second": 7.795,
-    "latency_ms_gpu": 2.017885090183145
+    "loss": 0.03495405986905098,
+    "accuracy": 0.9921421250427058,
+    "precision": 0.9915254237288136,
+    "recall": 0.9907621247113164,
+    "f1": 0.9911436272622256,
+    "roc_auc": 0.9988861683434432,
+    "fpr": 0.006756756756756757,
+    "runtime": 5.0163,
+    "samples_per_second": 583.496,
+    "steps_per_second": 9.17,
+    "latency_ms_gpu": 1.7157373959430868
   },
   "split_temporal_old_to_new": {
     "eval_loss": 0.176742285490036,
@@ -22,5 +37,17 @@
     "eval_samples_per_second": 484.367,
     "eval_steps_per_second": 7.574,
     "epoch": 2.0
+  },
+  "split_random_previous_80_20": {
+    "test_loss": 0.030267223715782166,
+    "test_accuracy": 0.9931670652545268,
+    "test_precision": 0.9923017705927637,
+    "test_recall": 0.9923017705927637,
+    "test_f1": 0.9923017705927637,
+    "test_roc_auc": 0.9990679846338046,
+    "test_runtime": 5.9008,
+    "test_samples_per_second": 496.03,
+    "test_steps_per_second": 7.795,
+    "latency_ms_gpu": 2.017885090183145
   }
 }

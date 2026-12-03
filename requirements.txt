@@ -16,3 +16,6 @@ seaborn==0.13.2
 shap==0.54.1
 streamlit==1.68.0
 tldextract==5.4.0
+# DistilBERT как этап 2 (CPU-сборка torch: pip install torch --index-url https://download.pytorch.org/whl/cpu)
+torch==2.15.0
+transformers==5.25.1

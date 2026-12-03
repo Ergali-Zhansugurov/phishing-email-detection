@@ -1,15 +1,18 @@
-Признаки: (14631, 50), 21 c
-stage1 LogReg       {'accuracy': 0.9604, 'precision': 0.9596, 'recall': 0.9507, 'f1': 0.9551, 'roc_auc': 0.9912, 'fpr': 0.0319, 'latency_ms': 0.0034}
-stage1 RandomForest {'accuracy': 0.9795, 'precision': 0.9799, 'recall': 0.9738, 'f1': 0.9768, 'roc_auc': 0.9965, 'fpr': 0.016, 'latency_ms': 0.0551}
-stage1 LightGBM     {'accuracy': 0.9836, 'precision': 0.9853, 'recall': 0.9777, 'f1': 0.9815, 'roc_auc': 0.9975, 'fpr': 0.0117, 'latency_ms': 0.0445}
-stage2 TFIDF+LR     {'accuracy': 0.9901, 'precision': 0.9969, 'recall': 0.9808, 'f1': 0.9887, 'roc_auc': 0.9997, 'fpr': 0.0025, 'latency_ms': 0.7768}
-cascade             {'accuracy': 0.9915, 'precision': 0.993, 'recall': 0.9877, 'f1': 0.9904, 'roc_auc': 0.9982, 'fpr': 0.0055, 'routed_to_stage2_share': 0.1247, 'stage1_only_accuracy_on_confident': 0.9953}
-  A_band_0.1-0.9_avg_old   f1=0.9873 prec=0.9899 rec=0.9846 stage2_share=0.03
-  B_band_0.02-0.98_avg     f1=0.9900 prec=0.9938 rec=0.9861 stage2_share=0.07
-  C_band+lexflag_route     f1=0.9900 prec=0.9938 rec=0.9861 stage2_share=0.12
-  D_band+lexflag_max       f1=0.9904 prec=0.9930 rec=0.9877 stage2_share=0.12
-ablation {'without_header': 0.96, 'only_header': 0.826, 'without_url': 0.964, 'only_url': 0.85, 'without_attachment': 0.979, 'only_attachment': 0.248, 'without_lexical': 0.949, 'only_lexical': 0.89}
-temporal old->new {'stage1_LightGBM': 0.871, 'stage2_TFIDF_LR': 0.911, 'cascade': 0.927}
-leakage probe {'label0_era_auc_text': 0.9994606549821996, 'label1_era_auc_text': 0.9974375211077339}
-errors {'fp': 9, 'fn': 16, 'fp_by_source': {'apache': 6, 'spamassassin': 3}, 'fn_by_source': {'nazario_old': 10, 'nazario_new': 6}}
+Признаки: (14631, 50), 85 c
+stage1 LogReg       {'accuracy': 0.96, 'precision': 0.9581, 'recall': 0.9515, 'f1': 0.9548, 'roc_auc': 0.9912, 'fpr': 0.0332, 'latency_ms': 0.0094}
+stage1 RandomForest {'accuracy': 0.9768, 'precision': 0.9782, 'recall': 0.9692, 'f1': 0.9737, 'roc_auc': 0.9962, 'fpr': 0.0172, 'latency_ms': 0.1504}
+stage1 LightGBM     {'accuracy': 0.9833, 'precision': 0.986, 'recall': 0.9761, 'f1': 0.981, 'roc_auc': 0.9978, 'fpr': 0.0111, 'latency_ms': 0.1057}
+stage2 TFIDF+LR     {'accuracy': 0.9898, 'precision': 0.9969, 'recall': 0.98, 'f1': 0.9884, 'roc_auc': 0.9996, 'fpr': 0.0025, 'latency_ms': 1.3764}
+thresholds (val): LOW=0.2 HIGH=0.9 val_f1=0.9923 share=0.077
+cascade             {'accuracy': 0.9911, 'precision': 0.9923, 'recall': 0.9877, 'f1': 0.99, 'roc_auc': 0.9981, 'fpr': 0.0061, 'routed_to_stage2_share': 0.084, 'stage1_only_accuracy_on_confident': 0.9929}
+DistilBERT          {'accuracy': 0.9921, 'precision': 0.9915, 'recall': 0.9908, 'f1': 0.9911, 'roc_auc': 0.9989, 'fpr': 0.0068}
+cascade+BERT        {'accuracy': 0.9915, 'precision': 0.9946, 'recall': 0.9861, 'f1': 0.9903, 'roc_auc': 0.9986, 'fpr': 0.0043, 'routed_to_stage2_share': 0.1353}
+  A_band_0.1-0.9_avg_old   f1=0.9896 prec=0.9930 rec=0.9861 stage2_share=0.03
+  B_band_tuned_avg         f1=0.9892 prec=0.9930 rec=0.9854 stage2_share=0.03
+  C_band+lexflag_route     f1=0.9896 prec=0.9930 rec=0.9861 stage2_share=0.08
+  D_band+lexflag_max       f1=0.9900 prec=0.9923 rec=0.9877 stage2_share=0.08
+ablation {'without_header': 0.961, 'only_header': 0.821, 'without_url': 0.964, 'only_url': 0.845, 'without_attachment': 0.978, 'only_attachment': 0.251, 'without_lexical': 0.945, 'only_lexical': 0.889}
+temporal old->new {'stage1_LightGBM': 0.867, 'stage2_TFIDF_LR': 0.906, 'cascade': 0.913}
+leakage probe {'label0_era_auc_text': 0.9994720590435212, 'label1_era_auc_text': 0.9975293397500844}
+errors {'fp': 10, 'fn': 16, 'fp_by_source': {'apache': 6, 'spamassassin': 4}, 'fn_by_source': {'nazario_old': 11, 'nazario_new': 5}}
 OK -> reports/metrics.json

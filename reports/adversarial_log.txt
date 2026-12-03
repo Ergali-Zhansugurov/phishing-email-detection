@@ -1,0 +1,47 @@
+Loading weights:   0%|          | 0/104 [00:00<?, ?it/s]Loading weights:  48%|████▊     | 50/104 [00:00<00:00, 498.37it/s]Loading weights:  96%|█████████▌| 100/104 [00:00<00:00, 445.36it/s]Loading weights: 100%|██████████| 104/104 [00:00<00:00, 465.44it/s]
+tfidf_defense_off    none           detection=1.000 mean_p=0.988 (1s)
+tfidf_defense_off    homoglyph      detection=0.935 mean_p=0.922 (1s)
+tfidf_defense_off    zero_width     detection=0.945 mean_p=0.919 (1s)
+tfidf_defense_off    good_words     detection=0.960 mean_p=0.953 (1s)
+tfidf_defense_off    plain_text     detection=0.885 mean_p=0.828 (1s)
+tfidf_defense_off    clean_links    detection=0.980 mean_p=0.964 (1s)
+tfidf_defense_off    clean_headers  detection=1.000 mean_p=0.984 (1s)
+tfidf_defense_off    paraphrase     detection=0.995 mean_p=0.977 (1s)
+tfidf_defense_off    combined       detection=0.040 mean_p=0.069 (4s)
+tfidf_defense_on     none           detection=1.000 mean_p=0.988 (1s)
+tfidf_defense_on     homoglyph      detection=1.000 mean_p=0.988 (2s)
+tfidf_defense_on     zero_width     detection=1.000 mean_p=0.988 (2s)
+tfidf_defense_on     good_words     detection=0.960 mean_p=0.953 (2s)
+tfidf_defense_on     plain_text     detection=0.890 mean_p=0.830 (2s)
+tfidf_defense_on     clean_links    detection=0.980 mean_p=0.964 (2s)
+tfidf_defense_on     clean_headers  detection=1.000 mean_p=0.984 (1s)
+tfidf_defense_on     paraphrase     detection=0.995 mean_p=0.977 (2s)
+tfidf_defense_on     combined       detection=0.595 mean_p=0.577 (7s)
+bert_defense_off     none           detection=0.995 mean_p=0.987 (42s)
+bert_defense_off     homoglyph      detection=0.970 mean_p=0.946 (93s)
+bert_defense_off     zero_width     detection=0.945 mean_p=0.933 (91s)
+bert_defense_off     good_words     detection=0.960 mean_p=0.955 (65s)
+bert_defense_off     plain_text     detection=0.890 mean_p=0.841 (190s)
+bert_defense_off     clean_links    detection=0.990 mean_p=0.971 (77s)
+bert_defense_off     clean_headers  detection=0.995 mean_p=0.985 (50s)
+bert_defense_off     paraphrase     detection=0.980 mean_p=0.976 (90s)
+bert_defense_off     combined       detection=0.120 mean_p=0.131 (50s)
+bert_defense_on      none           detection=0.995 mean_p=0.987 (38s)
+bert_defense_on      homoglyph      detection=0.995 mean_p=0.988 (38s)
+bert_defense_on      zero_width     detection=0.995 mean_p=0.988 (45s)
+bert_defense_on      good_words     detection=0.960 mean_p=0.956 (85s)
+bert_defense_on      plain_text     detection=0.895 mean_p=0.844 (176s)
+bert_defense_on      clean_links    detection=0.990 mean_p=0.971 (95s)
+bert_defense_on      clean_headers  detection=0.995 mean_p=0.985 (59s)
+bert_defense_on      paraphrase     detection=0.980 mean_p=0.976 (100s)
+bert_defense_on      combined       detection=0.725 mean_p=0.672 (228s)
+               tfidf_defense_off  tfidf_defense_on  bert_defense_off  bert_defense_on
+none                       1.000             1.000             0.995            0.995
+homoglyph                  0.935             1.000             0.970            0.995
+zero_width                 0.945             1.000             0.945            0.995
+good_words                 0.960             0.960             0.960            0.960
+plain_text                 0.885             0.890             0.890            0.895
+clean_links                0.980             0.980             0.990            0.990
+clean_headers              1.000             1.000             0.995            0.995
+paraphrase                 0.995             0.995             0.980            0.980
+combined                   0.040             0.595             0.120            0.725

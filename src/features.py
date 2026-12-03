@@ -69,6 +69,34 @@ LEX = {
 LEX_RE = {k: re.compile(v, re.I) for k, v in LEX.items()}
 
 
+# --- Защита от обфускации текста (найдено в src/adversarial.py) ---------------------------------
+# Невидимые символы (zero-width, soft hyphen) и кириллические/греческие буквы-двойники внутри латинских слов
+# ломают и регулярки, и TF-IDF, и токенизатор BERT, а человек разницы не видит.
+DEOBFUSCATE = True
+_ZW = re.compile("[\u200b-\u200f\u2060\ufeff\u00ad]")
+_CONF = str.maketrans("аеорсхуіјѕԁԛԝАЕОРСХУІЈЅВНКМТαοερτυνκΑΟΕΡΤΥΝΚΒΜΗΖΙ",
+                      "aeopcxyijsdqwAEOPCXYIJSBHKMTaoeptuvkAOEPTYNKBMHZI")
+_WORD = re.compile(r"\w+")
+
+
+def _fix_word(m):
+    w = m.group(0)
+    if re.search(r"[a-zA-Z]", w) and re.search(r"[\u0370-\u03ff\u0400-\u04ff]", w):  # смешанный алфавит
+        return w.translate(_CONF)
+    if not re.search(r"[a-zA-Z]", w) and re.search(r"[\u0400-\u04ff]", w):
+        t = w.translate(_CONF)          # слово целиком из «латинских» кириллических букв (сорy → copy)
+        if re.fullmatch(r"[a-zA-Z0-9_]+", t) and len(re.findall(r"[^\W\d_]", w)) >= 3:
+            return t
+    return w
+
+
+def deobfuscate(text: str) -> str:
+    if not DEOBFUSCATE or not text:
+        return text or ""
+    text = unicodedata.normalize("NFKC", _ZW.sub("", text))
+    return _WORD.sub(_fix_word, text)
+
+
 @lru_cache(maxsize=200_000)
 def split_domain(host: str):
     host = (host or "").lower().strip(".").split(":")[0]
@@ -233,6 +261,7 @@ def attach_features(r) -> dict:
 
 def lexical_features(r) -> dict:
     text = (r.get("subject_clean", r["subject"]) or "") + " " + (r.get("body_clean", r["body_text"]) or "")[:8000]
+    text = deobfuscate(text)
     f = {f"lex_{k}": len(rx.findall(text)) for k, rx in LEX_RE.items()}
     f["body_len_log"] = round(__import__("math").log1p(len(text)), 3)
     f["has_html"] = int(bool(r["has_html"]))

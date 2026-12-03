@@ -4,7 +4,7 @@ weekend you can see the Nebraska Cornhuskers, Utah State, Kansas
 State and the University of Louisiana/Monroe - LIVE AND EXCLUSIVELY
 ON THE INTERNET! FOXSports.com
 presents BIG 12 football! Now you can see your favorite
-teams play, even if you can't get to a live game or it's not",0,0.9920758062457751,0.20138828963179622,0.9920758062457751
+teams play, even if you can't get to a live game or it's not",0,0.9973584700935545,0.21459435844660074,0.9973584700935545
 12305,apache,2020.0,unknown process kdevtmpfsi is taking more cpu,Avinash Tripathy <avinash.tripathy@stellapps.com>,"Hi,
 
 Based on the official image we have made the docker setup in our server.
@@ -16,7 +16,7 @@ https://ci.apache.org/projects/flink/flink-docs-stable/ops/deployment/docker.htm
 
 flink version: 1.11.2
 
-Any ",0,0.9883757827161606,0.025225498667508894,0.9883757827161606
+Any ",0,0.9899675594489123,0.026461628336149276,0.9899675594489123
 13169,apache,2022.0,"[users@httpd] CSP Violation: ""blocked-uri"": ""inline"" despite having 'unsafe-inline'",Dave Wreski <dwreski@guardiandigital.com.INVALID>,"Hi,
 
 
@@ -29,17 +29,29 @@ Here is my current CSP header:
 
 
 ""default-src 'self' 'unsafe-inline'; font-src 'self' 
-fonts.googleapis.com fonts.gstatic.c",0,0.9824957131898804,0.03677523548785981,0.9824957131898804
-10720,apache,2018.0,"CVE-2018-11785 and CVE-2018-11792, was ""[ANNOUNCE] Apache Impala 3.0.1 release""",Jim Apple <jbapple@apache.org>,"Additionally, this release was mainly to pick up two security fixes:
+fonts.googleapis.com fonts.gstatic.c",0,0.969377346489391,0.03741703133907935,0.969377346489391
+7956,spamassassin,2002.0,[SAtalk] Spamassassin with Pyzor,Nick Adams <nicka@exis.net>,"I installed Spamassassin 2.41 with Razor V2 the other day and it has been working great. I decided to add Pyzor last night and I got that installed successfully (I think, no errors). I am using spamd and I see where it periodically spawns off a pyzor process; however nothing has been detected as spa",0,0.946634111796741,0.00885327388083973,0.946634111796741
+13688,apache,2018.0,Multi Release JAR files,Emma Atkinson <emma.atkinson2@gmail.com>,OK,0,0.9443670840949934,0.22778017493641284,0.9443670840949934
+14073,apache,2020.0,Password Reset Error,Content Manager <datamanager1976@gmail.com>,"Dear Sir, I am trying to reset my password of
+https://templates.openoffice.org/en/user but it shows an error message.
 
-CVE-2018-11785:
-- Missing authorization check in Apache Impala allows a
-Kerberos-authenticated but unauthorized user to inject random data into a
-running query, leading to wrong results for a query
+""Unable to send e-mail. Contact the site administrator if the problem
+persists.
 
-CVE-2018-11792 (IMPALA-7502):
--",0,0.981547717666473,0.0075741890433968125,0.981547717666473
-12683,apache,2020.0,[UNSUB me please],northbright <northbright@gmail.com>,Aurora Borealis,0,0.8133262922887198,0.45099162273958815,0.632158957514154
+
+
+Thank you",0,0.9401045883048823,0.21579053085264596,0.9401045883048823
+12286,apache,2020.0,Filter By Value in List,Rex Fenley <Rex@remind101.com>,"Hello,
+
+I'm trying to filter the rows of a table by whether or not a value exists
+in an array column of a table.
+Simple example:
+table.where(""apple"".in($""fruits""))
+
+In this example, each row has a ""fruits"" Array<String> column that could
+have 1 or many fruit strings which may or may not be ""apple"".
+",0,0.9338271100818512,0.03980766463742826,0.9338271100818512
+12683,apache,2020.0,[UNSUB me please],northbright <northbright@gmail.com>,Aurora Borealis,0,0.8238904332153274,0.45706621803908853,0.640478325627208
 10358,spamassassin,2002.0,"Virtueller Messetag der jobfair24 am Mittwoch, 03. Juli 2002",jobfair24 <newsletter@jobfair24.de>,"Hallo Xxxxxxxxx Yyyyyyy,
 
 diesen Monat im Newsletter: heisse Karrieregespraeche in kurzen Hosen und
@@ -52,17 +64,7 @@ jobfair24-Team
 Inhalt:
 ---
 1. Die erste virtuelle MBA-Messe
-2. Virtueller Messetag am",0,0.010193766400640446,0.6263844136706882,0.6263844136706882
-13688,apache,2018.0,Multi Release JAR files,Emma Atkinson <emma.atkinson2@gmail.com>,OK,0,0.9554880132197738,0.21550574507521617,0.585496879147495
-14073,apache,2020.0,Password Reset Error,Content Manager <datamanager1976@gmail.com>,"Dear Sir, I am trying to reset my password of
-https://templates.openoffice.org/en/user but it shows an error message.
-
-""Unable to send e-mail. Contact the site administrator if the problem
-persists.
-
-
-
-Thank you",0,0.9491517976536864,0.21441218546114282,0.5817819915574146
+2. Virtueller Messetag am",0,0.00748600232720676,0.6301155376300603,0.6301155376300603
 10037,spamassassin,2002.0,PGP Corp. Purchases PGP Desktop Encryption and Wireless Product Lines from NET,"""R. A. Hettinga"" <rah@shipwright.com>","--- begin forwarded text
 
 
@@ -76,4 +78,4 @@ Lines from NET
 August 19, 2002
 
 
-Dear",0,0.8135999231509149,0.31157362894827606,0.5625867760495955
+Dear",0,0.8071022317576105,0.327827218952469,0.5674647253550398

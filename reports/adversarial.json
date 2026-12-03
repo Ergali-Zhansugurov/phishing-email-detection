@@ -1,0 +1,49 @@
+{
+  "n_emails": 200,
+  "detection_rate": {
+    "tfidf_defense_off": {
+      "none": 1.0,
+      "homoglyph": 0.935,
+      "zero_width": 0.945,
+      "good_words": 0.96,
+      "plain_text": 0.885,
+      "clean_links": 0.98,
+      "clean_headers": 1.0,
+      "paraphrase": 0.995,
+      "combined": 0.04
+    },
+    "tfidf_defense_on": {
+      "none": 1.0,
+      "homoglyph": 1.0,
+      "zero_width": 1.0,
+      "good_words": 0.96,
+      "plain_text": 0.89,
+      "clean_links": 0.98,
+      "clean_headers": 1.0,
+      "paraphrase": 0.995,
+      "combined": 0.595
+    },
+    "bert_defense_off": {
+      "none": 0.995,
+      "homoglyph": 0.97,
+      "zero_width": 0.945,
+      "good_words": 0.96,
+      "plain_text": 0.89,
+      "clean_links": 0.99,
+      "clean_headers": 0.995,
+      "paraphrase": 0.98,
+      "combined": 0.12
+    },
+    "bert_defense_on": {
+      "none": 0.995,
+      "homoglyph": 0.995,
+      "zero_width": 0.995,
+      "good_words": 0.96,
+      "plain_text": 0.895,
+      "clean_links": 0.99,
+      "clean_headers": 0.995,
+      "paraphrase": 0.98,
+      "combined": 0.725
+    }
+  }
+}

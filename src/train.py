@@ -26,7 +26,8 @@ from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
-from src.cascade import HIGH, LOW, normalize_text
+from src.cascade import LEX_ROUTE, RULE_FLOOR, normalize_text, policy_rules
+from src.splits import make_splits
 from src.features import FEATURE_GROUPS, build_feature_frame
 
 warnings.filterwarnings("ignore")
@@ -93,9 +94,10 @@ def main():
     res = {"n_emails": int(len(df)), "class_counts": df.label.value_counts().to_dict(),
            "by_source": df.groupby("source").size().to_dict(), "n_features": len(feats)}
 
-    # ---------- Сплит 1: случайный стратифицированный 80/20 (по источнику+метке)
-    strat = df.source + "_" + df.label.astype(str)
-    tr, te = train_test_split(np.arange(len(df)), test_size=0.2, random_state=SEED, stratify=strat)
+    # ---------- Сплит 1: случайный стратифицированный train/val/test = 70/10/20 (по источнику+метке)
+    # train — обучение моделей, val — подбор порогов каскада, test — только итоговые метрики.
+    tr, va, te = make_splits(df)
+    res["split_sizes"] = {"train": int(len(tr)), "val": int(len(va)), "test": int(len(te))}
     res["split_random"] = {}
     probs = {}
     for name, m in stage1_models().items():
@@ -111,31 +113,69 @@ def main():
     res["split_random"]["stage2_TFIDF_LR"] = {**metrics(y[te], p2), "latency_ms": lat2}
     print("stage2 TFIDF+LR    ", {k: round(v, 4) for k, v in res["split_random"]["stage2_TFIDF_LR"].items()})
 
-    # Каскад
+    def cascade_scores(q1, q2, Xs, low, high):
+        band = (q1 > low) & (q1 < high)
+        second = (q1 <= low) & (Xs[LEX_ROUTE].sum(axis=1).values > 0)
+        q = np.where(band, (q1 + q2) / 2, np.where(second, np.maximum(q1, q2), q1))
+        rules = np.array([bool(policy_rules(r)) for r in Xs.to_dict("records")])
+        return np.where(rules, np.maximum(q, RULE_FLOOR), q), band | second, rules
+
+    def tune_thresholds(q1v, q2v, Xv, yv):
+        """Сетка порогов на VALIDATION: максимум F1, при равенстве — меньше писем на этапе 2 (дешевле)."""
+        grid = []
+        for low in (0.005, 0.01, 0.02, 0.05, 0.1, 0.2):
+            for high in (0.8, 0.9, 0.95, 0.98, 0.99, 0.995):
+                q, routed_v, _ = cascade_scores(q1v, q2v, Xv, low, high)
+                grid.append({"low": low, "high": high, "f1": f1_score(yv, (q >= .5).astype(int)),
+                             "stage2_share": float(routed_v.mean())})
+        best = max(grid, key=lambda g: (round(g["f1"], 4), -g["stage2_share"]))
+        return best, grid
+
+    # Каскад: пороги подбираем на val, оцениваем один раз на test
+    p1v = s1.predict_proba(X.iloc[va])[:, 1]; p2v = s2.predict_proba(texts[va])[:, 1]
+    best, grid = tune_thresholds(p1v, p2v, X.iloc[va], y[va])
+    LOW, HIGH = best["low"], best["high"]
+    res["cascade_thresholds"] = {"chosen_on": "val", "LOW": LOW, "HIGH": HIGH, "val_f1": best["f1"],
+                                 "val_stage2_share": best["stage2_share"], "grid": grid}
+    print(f"thresholds (val): LOW={LOW} HIGH={HIGH} val_f1={best['f1']:.4f} share={best['stage2_share']:.3f}")
     p1 = probs["S1_LightGBM"]
+    pc, routed_all, rules = cascade_scores(p1, p2, X.iloc[te], LOW, HIGH)
     routed = (p1 > LOW) & (p1 < HIGH)
-    from src.cascade import LEX_ROUTE, RULE_FLOOR, policy_rules
-    second = (p1 <= LOW) & (X.iloc[te][LEX_ROUTE].sum(axis=1).values > 0)
-    pc = np.where(routed, (p1 + p2) / 2, np.where(second, np.maximum(p1, p2), p1))
-    rules = np.array([bool(policy_rules(r)) for r in X.iloc[te].to_dict("records")])
-    pc = np.where(rules, np.maximum(pc, RULE_FLOOR), pc)
     res["policy_rule_hits_test"] = {"total": int(rules.sum()), "on_legit": int((rules & (y[te] == 0)).sum())}
-    routed_all = routed | second
     probs["Cascade"] = pc
     res["split_random"]["cascade"] = {**metrics(y[te], pc), "routed_to_stage2_share": float(routed_all.mean()),
                                       "stage1_only_accuracy_on_confident": float(
                                           ((p1[~routed_all] >= 0.5) == y[te][~routed_all]).mean())}
     print("cascade            ", {k: round(v, 4) for k, v in res["split_random"]["cascade"].items()})
+    cfg = {"stage2": "tfidf", "tfidf": {"LOW": LOW, "HIGH": HIGH}}
+
+    # DistilBERT (дообучен в Colab на том же train): вероятности для val/test из reports/bert_preds.csv
+    bp = REP / "bert_preds.csv"
+    if bp.exists():
+        b = pd.read_csv(bp).set_index("id").p_bert
+        pbv, pbt = b.reindex(df.id.values[va]).values, b.reindex(df.id.values[te]).values
+        if not (np.isnan(pbv).any() or np.isnan(pbt).any()):
+            probs["S2_DistilBERT"] = pbt
+            res["split_random"]["stage2_DistilBERT"] = metrics(y[te], pbt)
+            bb, _ = tune_thresholds(p1v, pbv, X.iloc[va], y[va])
+            pcb, rb, _ = cascade_scores(p1, pbt, X.iloc[te], bb["low"], bb["high"])
+            probs["Cascade_BERT"] = pcb
+            res["split_random"]["cascade_bert"] = {**metrics(y[te], pcb), "routed_to_stage2_share": float(rb.mean())}
+            res["cascade_thresholds_bert"] = {"chosen_on": "val", "LOW": bb["low"], "HIGH": bb["high"], "val_f1": bb["f1"]}
+            cfg["bert"] = {"LOW": bb["low"], "HIGH": bb["high"]}
+            print("DistilBERT         ", {k: round(v, 4) for k, v in res["split_random"]["stage2_DistilBERT"].items()})
+            print("cascade+BERT       ", {k: round(v, 4) for k, v in res["split_random"]["cascade_bert"].items()})
+    (MODELS / "cascade_config.json").write_text(json.dumps(cfg, indent=2))
 
     # Варианты правил каскада (что делать с письмами, где этап 1 уверен)
     lex_flag = (X.iloc[te][["lex_credential", "lex_click", "lex_threat", "lex_urgency"]].sum(axis=1).values > 0)
     variants = {
         "A_band_0.1-0.9_avg_old": np.where((p1 > .1) & (p1 < .9), (p1 + p2) / 2, p1),
-        "B_band_0.02-0.98_avg": np.where((p1 > .02) & (p1 < .98), (p1 + p2) / 2, p1),
+        "B_band_tuned_avg": np.where(routed, (p1 + p2) / 2, p1),
         "C_band+lexflag_route": np.where(routed | ((p1 <= LOW) & lex_flag), (p1 + p2) / 2, p1),
         "D_band+lexflag_max": np.where(routed, (p1 + p2) / 2, np.where((p1 <= LOW) & lex_flag, np.maximum(p1, p2), p1)),
     }
-    shares = {"A_band_0.1-0.9_avg_old": ((p1 > .1) & (p1 < .9)).mean(), "B_band_0.02-0.98_avg": ((p1 > .02) & (p1 < .98)).mean(),
+    shares = {"A_band_0.1-0.9_avg_old": ((p1 > .1) & (p1 < .9)).mean(), "B_band_tuned_avg": routed.mean(),
               "C_band+lexflag_route": (routed | ((p1 <= LOW) & lex_flag)).mean(),
               "D_band+lexflag_max": (routed | ((p1 <= LOW) & lex_flag)).mean()}
     res["cascade_variants"] = {k: {**metrics(y[te], v), "stage2_share": float(shares[k])} for k, v in variants.items()}

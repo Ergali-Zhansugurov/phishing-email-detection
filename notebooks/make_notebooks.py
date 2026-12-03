@@ -53,10 +53,13 @@ bert = nb([
     "md:# 04 — Дообучение DistilBERT (Google Colab, GPU T4)\n"
     "1. Среда выполнения → Сменить среду → **T4 GPU**.\n"
     "2. Загрузите `data/processed/bert_data.csv.gz` (создаётся `python -m src.export_for_bert`) в панель Files слева.\n"
-    "3. Run all. ~15–25 мин. В конце скачайте `bert_metrics.json` (и при желании папку модели).\n\n"
-    "Сплиты совпадают с `src/train.py` (seed=42), поэтому метрики сравнимы с TF-IDF/LightGBM.",
+    "3. Run all (~5 мин на T4). В конце скачивается `distilbert_phish.zip`: модель (fp16, ~130 МБ), "
+    "`bert_preds.csv` (вероятности для val/test) и `bert_metrics.json`.\n"
+    "4. Локально: `unzip distilbert_phish.zip -d models/` → модель работает на CPU как этап 2 каскада.\n\n"
+    "Сплиты train/val/test = 70/10/20 совпадают с `src/splits.py` (seed=42). Обучение только на train, "
+    "val — для порогов каскада, test — итоговые метрики.",
     "!pip -q install transformers==4.46.3 datasets accelerate evaluate",
-    "import pandas as pd, numpy as np, torch, json, time\n"
+    "import pandas as pd, numpy as np, torch, json, time, os, shutil\n"
     "from datasets import Dataset\n"
     "from transformers import AutoTokenizer, AutoModelForSequenceClassification, TrainingArguments, Trainer\n"
     "from sklearn.metrics import accuracy_score, precision_recall_fscore_support, roc_auc_score, confusion_matrix\n"
@@ -65,27 +68,38 @@ bert = nb([
     "MODEL = 'distilbert-base-uncased'; MAXLEN = 256\n"
     "tok = AutoTokenizer.from_pretrained(MODEL)\n"
     "def ds(d): return Dataset.from_pandas(d[['text','label']].reset_index(drop=True)).map(lambda b: tok(b['text'], truncation=True, max_length=MAXLEN), batched=True)\n"
-    "train_ds, test_ds = ds(df[df.split=='train']), ds(df[df.split=='test'])",
+    "train_ds, val_ds, test_ds = (ds(df[df.split==s]) for s in ('train', 'val', 'test'))",
     "def compute(p):\n    logits, y = p; pr = torch.softmax(torch.tensor(logits), -1)[:,1].numpy(); yh = (pr>=.5).astype(int)\n"
     "    P,R,F,_ = precision_recall_fscore_support(y, yh, average='binary')\n"
-    "    return {'accuracy': accuracy_score(y,yh), 'precision': P, 'recall': R, 'f1': F, 'roc_auc': roc_auc_score(y, pr)}\n"
+    "    return {'accuracy': accuracy_score(y,yh), 'precision': P, 'recall': R, 'f1': F, 'roc_auc': roc_auc_score(y, pr),\n"
+    "            'fpr': float(((yh==1)&(y==0)).sum()/max((y==0).sum(),1))}\n"
     "model = AutoModelForSequenceClassification.from_pretrained(MODEL, num_labels=2)\n"
     "args = TrainingArguments('out', per_device_train_batch_size=32, per_device_eval_batch_size=64, num_train_epochs=2,\n"
     "    learning_rate=3e-5, weight_decay=0.01, warmup_ratio=0.06, fp16=torch.cuda.is_available(), eval_strategy='epoch',\n"
     "    save_strategy='no', logging_steps=50, report_to=[])\n"
-    "trainer = Trainer(model=model, args=args, train_dataset=train_ds, eval_dataset=test_ds, tokenizer=tok, compute_metrics=compute)\n"
+    "trainer = Trainer(model=model, args=args, train_dataset=train_ds, eval_dataset=val_ds, tokenizer=tok, compute_metrics=compute)\n"
     "t=time.time(); trainer.train(); print('train min', (time.time()-t)/60)",
-    "t=time.time(); out = trainer.predict(test_ds); lat = (time.time()-t)/len(test_ds)*1000\n"
-    "res = {'split_random': {**out.metrics, 'latency_ms_gpu': lat}}\n"
-    "y = out.label_ids; yh = out.predictions.argmax(-1); print(confusion_matrix(y, yh)); res",
-    "md:## Временной сдвиг: обучение на 2002–2007 → тест на 2015–2025",
+    "res = {}; preds = []\n"
+    "for name, d in [('val', val_ds), ('test', test_ds)]:\n"
+    "    t=time.time(); out = trainer.predict(d); lat = (time.time()-t)/len(d)*1000\n"
+    "    pr = torch.softmax(torch.tensor(out.predictions), -1)[:,1].numpy()\n"
+    "    preds.append(pd.DataFrame({'id': df[df.split==name].id.values, 'split': name, 'p_bert': pr}))\n"
+    "    res[name] = {**out.metrics, 'latency_ms_gpu': lat}\n"
+    "    print(name, confusion_matrix(out.label_ids, (pr>=.5).astype(int)).tolist())\n"
+    "res",
+    "os.makedirs('pack/distilbert-phish', exist_ok=True)\n"
+    "trainer.model.half().save_pretrained('pack/distilbert-phish'); tok.save_pretrained('pack/distilbert-phish')\n"
+    "pd.concat(preds).to_csv('pack/bert_preds.csv', index=False)\n"
+    "json.dump(res, open('pack/bert_metrics.json','w'), indent=2, default=float)\n"
+    "shutil.make_archive('distilbert_phish', 'zip', 'pack')\n"
+    "print(os.path.getsize('distilbert_phish.zip')/1e6, 'MB')\n"
+    "from google.colab import files; files.download('distilbert_phish.zip')",
+    "md:## (опционально) Временной сдвиг: обучение на 2002–2007 → тест на 2015–2025\n"
+    "Результат уже в `reports/bert_metrics.json` (F1 0.934); ячейка для воспроизведения.",
     "old, new = ds(df[df.era=='old']), ds(df[df.era=='new'])\n"
     "m2 = AutoModelForSequenceClassification.from_pretrained(MODEL, num_labels=2)\n"
     "t2 = Trainer(model=m2, args=args, train_dataset=old, eval_dataset=new, tokenizer=tok, compute_metrics=compute)\n"
-    "t2.train(); res['split_temporal_old_to_new'] = t2.evaluate(); res['split_temporal_old_to_new']",
-    "json.dump(res, open('bert_metrics.json','w'), indent=2, default=float)\n"
-    "trainer.save_model('distilbert-phish'); tok.save_pretrained('distilbert-phish')\n"
-    "from google.colab import files; files.download('bert_metrics.json')",
+    "t2.train(); t2.evaluate()",
 ])
 
 nbf.write(eda, HERE / "01_eda.ipynb")

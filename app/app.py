@@ -13,22 +13,33 @@ import streamlit as st
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from src.cascade import HIGH, LOW, PhishingCascade  # noqa: E402
-from src.llm_explain import llm_explanation  # noqa: E402
+from src.cascade import PhishingCascade, bert_available  # noqa: E402
+from src.llm_explain import (OLLAMA_MODEL, llm_explanation_stream, ollama_available,  # noqa: E402
+                             template_explanation)
 from src.parse_email import parse_message  # noqa: E402
 
 st.set_page_config(page_title="Phishing Cascade Demo", page_icon="🎣", layout="wide")
 
 
 @st.cache_resource
-def load():
-    return PhishingCascade()
+def load(stage2: str):
+    return PhishingCascade(stage2=stage2)
 
 
-model = load()
+with st.sidebar:
+    st.header("Настройки")
+    opts = ["DistilBERT (дообучен)", "TF-IDF + LogReg"] if bert_available() else ["TF-IDF + LogReg"]
+    s2 = st.radio("Модель этапа 2 (текст)", opts)
+    llm_ok = ollama_available()
+    use_llm = st.toggle(f"LLM-объяснение (Ollama, {OLLAMA_MODEL})", value=llm_ok, disabled=not llm_ok)
+    if not llm_ok:
+        st.caption("Ollama не запущена → объяснение по шаблону. Запуск: `ollama serve`")
+
+model = load("bert" if s2.startswith("DistilBERT") else "tfidf")
 st.title("🎣 Каскадный детектор фишинговых писем")
-st.caption(f"Правила политики + Этап 1: заголовки/URL/вложения (LightGBM) → если {LOW} < p < {HIGH} "
-           "или есть фишинговая лексика: Этап 2: текст (TF-IDF + LogReg) → Этап 3: объяснение (LLM/шаблон)")
+st.caption(f"Правила политики + Этап 1: заголовки/URL/вложения (LightGBM) → если {model.low} < p < {model.high} "
+           f"или есть фишинговая лексика: Этап 2: текст ({s2}) → Этап 3: объяснение (LLM/шаблон). "
+           "Пороги подобраны на validation-выборке.")
 
 samples = sorted((ROOT / "app" / "samples").glob("*.eml"))
 c1, c2 = st.columns([1, 1])
@@ -55,7 +66,7 @@ if data:
     st.subheader(f"{color} {res['verdict']} — риск {res['p_final']:.1%}")
     m1, m2, m3, m4 = st.columns(4)
     m1.metric("Этап 1 (метаданные)", f"{res['p_stage1']:.1%}", f"{res['latency_ms']['stage1']} мс", delta_color="off")
-    m2.metric("Этап 2 (текст)", f"{res['p_stage2']:.1%}", f"{res['latency_ms']['stage2']} мс", delta_color="off")
+    m2.metric(f"Этап 2 ({res['stage2_model']})", f"{res['p_stage2']:.1%}", f"{res['latency_ms']['stage2']} мс", delta_color="off")
     m3.metric("Ушло на этап 2?", "да" if res["routed_to_stage2"] else "нет")
     st.caption(f"Маршрут: {res['route_reason']}")
     for r in res["policy_rules"]:
@@ -80,10 +91,18 @@ if data:
 
     st.markdown("**Этап 3 — объяснение для аналитика SOC**")
     if res["p_final"] >= 0.5:
-        with st.spinner("генерирую объяснение…"):
-            st.info(llm_explanation(rec, res))
+        if use_llm:
+            st.caption(f"Генерирует локальная {OLLAMA_MODEL} (ничего не уходит в интернет)")
+            st.write_stream(llm_explanation_stream(rec, res))
+        else:
+            st.info(template_explanation(res))
     else:
         st.write("Низкий риск — LLM не вызывается (экономия).")
+
+    st.markdown("**Репутация доменов (офлайн threat intel: Tranco top-200k + локальный блок-лист IOC)**")
+    st.dataframe(pd.DataFrame(res["reputation_table"]), width="stretch", hide_index=True)
+    st.caption("Домены не резолвятся и не открываются. В SOC здесь же — возраст домена (WHOIS/RDAP), "
+               "passive DNS, VirusTotal/URLhaus через API.")
 
     with st.expander("Ссылки и вложения (только метаданные, ничего не открывается)"):
         st.json({"links": rec["links"][:20], "attachments": rec["attachments"]})

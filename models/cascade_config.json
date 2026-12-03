@@ -1,0 +1,11 @@
+{
+  "stage2": "tfidf",
+  "tfidf": {
+    "LOW": 0.2,
+    "HIGH": 0.9
+  },
+  "bert": {
+    "LOW": 0.2,
+    "HIGH": 0.995
+  }
+}
