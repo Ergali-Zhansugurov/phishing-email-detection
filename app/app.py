@@ -2,10 +2,12 @@
 
 Запуск (из корня проекта):  streamlit run app/app.py
 """
+import re
 import sys
 from email import policy
 from email.parser import BytesParser
 from pathlib import Path
+from urllib.parse import urlparse
 
 import pandas as pd
 import streamlit as st
@@ -24,6 +26,46 @@ st.set_page_config(page_title="Phishing Cascade Demo", page_icon="🎣", layout=
 @st.cache_resource
 def load(stage2: str):
     return PhishingCascade(stage2=stage2)
+
+
+def _host(u: str) -> str:
+    u = (u or "").strip()
+    if not re.match(r"^[a-z][a-z0-9+.-]*://", u, re.I):
+        u = "http://" + u
+    return (urlparse(u).hostname or "").lower().removeprefix("www.")
+
+
+def show_email(rec: dict):
+    """Само письмо — только как текст: HTML не рендерится, ссылки не кликабельны, вложения не открываются."""
+    with st.container(border=True):
+        st.markdown("**✉️ Письмо**")
+        hdr = [("От", rec["from"]), ("Тема", rec["subject"]), ("Ответ уйдёт на (Reply-To)", rec["reply_to"]),
+               ("Return-Path", rec["return_path"]), ("Authentication-Results", rec["auth_results"])]
+        rows = []
+        for k, v in hdr:
+            if not v:
+                continue
+            note = ""
+            if k.startswith("Ответ") and rec["from_addr"] and v != rec["from_addr"]:
+                note = "⚠ не совпадает с отправителем"
+            rows.append({"поле": k, "значение": v, "": note})
+        st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
+        for a in rec["attachments"]:
+            st.warning(f"📎 Вложение: `{a['filename']}` · {a['mime']} · {a['size']} байт — не открывается, "
+                       "анализируются только имя/тип/размер")
+        body = rec["body_text"].strip() or "(пустое тело письма)"
+        st.caption("Текст письма" + (" (HTML показан как текст — без картинок и скриптов)" if rec["has_html"] else ""))
+        with st.container(height=220):
+            st.text(body)
+        links = []
+        for l in rec["links"][:20]:
+            t, h = l.get("text") or "", l.get("href") or ""
+            looks_url = bool(re.search(r"[a-z0-9-]+\.[a-z]{2,}", t, re.I)) and " " not in t.strip()
+            bad = looks_url and _host(t) and _host(t) != _host(h)
+            links.append({"видимый текст": t or "—", "реальный адрес": h, "": "⚠ текст ≠ адрес" if bad else ""})
+        if links:
+            st.caption("Ссылки (не открываются)")
+            st.dataframe(pd.DataFrame(links), width="stretch", hide_index=True)
 
 
 with st.sidebar:
@@ -62,7 +104,9 @@ if data:
     rec = parse_message(msg)
     res = model.analyze(rec)
 
-    color = {"high": "🔴", "medium": "🟠", "low": "🟢"}[res["risk"]]
+    show_email(rec)
+
+    color ={"high": "🔴", "medium": "🟠", "low": "🟢"}[res["risk"]]
     st.subheader(f"{color} {res['verdict']} — риск {res['p_final']:.1%}")
     m1, m2, m3, m4 = st.columns(4)
     m1.metric("Этап 1 (метаданные)", f"{res['p_stage1']:.1%}", f"{res['latency_ms']['stage1']} мс", delta_color="off")
@@ -80,7 +124,7 @@ if data:
         st.bar_chart(sh["shap"])
         st.dataframe(sh, width="stretch")
     with b:
-        st.markdown("**Этап 2 — n-граммы с наибольшим вкладом**")
+        st.markdown("**Этап 2 — слова с наибольшим вкладом**  \n(считается по прозрачной модели TF-IDF; DistilBERT — чёрный ящик)")
         tw = pd.DataFrame(res["stage2_top_words"])
         if len(tw):
             st.bar_chart(tw.set_index("term")["weight"])
